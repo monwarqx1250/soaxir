@@ -2,7 +2,7 @@ import { TOKEN_STORAGE_KEY, persistAuthSession } from './auth';
 export { TOKEN_STORAGE_KEY, persistAuthSession } from './auth';
 export { postAuth } from './auth';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
 async function getHeaders(options = {}) {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);

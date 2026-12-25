@@ -42,7 +42,7 @@ function countUsers() {
 
 async function CreatePosts() {
     const users = await prisma.user.findMany({
-        select: { id: true },
+        select: { id: true, firstName: true, lastName: true },
         take: 100,
         orderBy: { createdAt: 'desc' }
     });
@@ -58,6 +58,8 @@ async function CreatePosts() {
         batch.push({
             content: faker.lorem.paragraph(),
             authorId: user.id,
+            authorFirstName: user.firstName,
+            authorLastName: user.lastName,
             visibility: faker.helpers.arrayElement(['public', 'private'])
         });
 

@@ -36,4 +36,14 @@ module.exports = async function (fastify, opts) {
     options: Object.assign({ prefix: '/api' }, opts),
     matchFilter: (path) => path.endsWith('.routes.js')
   });
+
+  fastify.get('/health', async (request, reply) => {
+    try {
+      await fastify.prisma.$queryRaw`SELECT 1`;
+      reply.send({ status: 'ok' });
+    } catch (err) {
+      fastify.log.error(err);
+      reply.code(503).send({ status: 'unavailable' });
+    }
+  });
 };

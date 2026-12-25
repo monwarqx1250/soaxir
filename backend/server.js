@@ -36,5 +36,21 @@ if (require.main === module) {
       process.exit(1);
     }
   };
+
+  const shutdown = async (signal) => {
+    fastify.log.info({ signal }, 'Shutting down');
+    try {
+      await fastify.close();
+      process.exit(0);
+    } catch (err) {
+      fastify.log.error(err);
+      process.exit(1);
+    }
+  };
+
+  ['SIGINT', 'SIGTERM'].forEach((signal) => {
+    process.on(signal, () => shutdown(signal));
+  });
+
   start();
 }

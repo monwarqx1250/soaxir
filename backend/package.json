@@ -1,18 +1,31 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "AppifyLab social platform API",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest watch",
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:reset": "prisma migrate reset --force",
+    "seed": "node prisma/seed-full.js",
+    "seed:heavy": "node prisma/seed.js",
+    "seed:interactions": "node prisma/seed-likes-replies.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed-full.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": ">=20.9"
+  },
   "dependencies": {
     "@fastify/autoload": "^6.3.1",
     "@fastify/cors": "^11.2.0",

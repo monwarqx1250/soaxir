@@ -19,8 +19,9 @@ Let's dive in!
 The application is built with minimal dependencies to ensure high performance and low overhead, making it easy to orchestrate and run. We chose the following technologies, keeping future scalability in mind:
 
 - **Fastify** - Chosen for its incredible performance and fine-grained control over the request lifecycle.
-- **SQLite** - Used for minimal dependency overhead during development, with Prisma making it effortless to swap to PostgreSQL for large-scale production later.
+- **PostgreSQL** - The production database, accessed through Prisma for type-safe queries and migrations.
 - **Prisma** - An ORM that makes working with relational databases a truly enjoyable and type-safe experience.
+- **Redis** - Provides the cache service and invalidation hooks used around feed and interaction data.
 
 ## Features We Built
 
@@ -60,9 +61,9 @@ In a social network, fetching massive amounts of data at once is detrimental. If
 To minimize payload sizes and preserve bandwidth, we engineered strict querying limits across our Domain Services (`posts.service.js`, `comments.service.js`, and `likes.service.js`):
 
 1. **Post Feed Pagination & Truncation:**
-   We use offset-based pagination (`limit` & `page`). When fetching the feed, we don't just paginate the posts; we aggressively prune the eager-loaded relationships:
-   - We return a maximum of `limit=20` posts per request.
-   - For each post, we fetch the **most recent 5 likers** and calculate a total `_count.likes` instead of fetching all 500 users who liked it.
+   We use cursor-based pagination (`limit` & `cursor`). When fetching the feed, we don't just paginate the posts; we aggressively prune the eager-loaded relationships:
+   - We return a configurable number of posts per request (default 10, maximum 100).
+   - For each post, we fetch the **most recent 5 likers** and read denormalized `likesCount` instead of fetching all 500 users who liked it.
    - For comments on a post, we **only fetch the top 2 root comments**. We omit their nested replies entirely, instead returning a `repliesCount` and `likesCount`.
 
 2. **Comment & Reply Lazy-Loading:**
@@ -123,14 +124,16 @@ onReply={(content) => {
 backend/
 ├── prisma/
 │   ├── schema.prisma    ← Database blueprint
-│   └── dev.db           ← SQLite development database
+│   ├── migrations/      ← Versioned PostgreSQL migrations
+│   └── seed-full.js     ← Demo data
 ├── src/
 │   ├── features/        ← Modular, feature-first architecture
 │   │   ├── auth/        ← Login, register, JWT
 │   │   ├── posts/       ← Post creation, feeds
 │   │   ├── comments/    ← Intelligent nested comments
 │   │   └── likes/       ← Like/unlike logic
-│   └── plugins/         ← Fastify plugins for DB, auth decorators
+│   ├── plugins/         ← Fastify plugins for DB, auth decorators
+│   └── services/        ← Redis cache service
 ├── server.js            ← Application entry point
 └── Dockerfile           ← Production deployment recipe
 ```
@@ -138,6 +141,14 @@ backend/
 ---
 
 ## Quick Start
+
+The root [README](../README.md) is the canonical setup guide. The short version:
+
+```bash
+# From the repository root
+./scripts/setup.sh
+./scripts/dev.sh
+```
 
 ### Running Tests
 ```bash
@@ -150,28 +161,29 @@ npm run test:watch # Run tests in interactive watch mode
 cd backend
 npm install
 npx prisma generate
-npx prisma db push
+npx prisma migrate deploy
+npm run seed            # optional demo data
 npm run dev             # Server starts on http://localhost:3001
 ```
 
 ### Docker Deployment
 ```bash
-docker build -t appifylab-backend .
-docker run -p 3001:3001 appifylab-backend
+# From the repository root
+./scripts/start.sh
 
-# Or via Docker Compose for multi-container orchestration
-docker-compose up --build
+# Or manually
+docker compose up --build
 ```
 
 ---
 
 ## The Road Ahead (Future Improvements)
 
-1. **PostgreSQL Migration** - While SQLite is fantastic for rapid development, exchanging it for PostgreSQL will comfortably support millions of simultaneous users.
-2. **Cursor-Based Pagination** - Upgrading from offset-based to cursor-based pagination will ensure zero duplicates are fetched even as the database actively mutates during infinite scrolls.
-3. **Advanced Media Processing** - Implement image and video uploads with resizing and optimization pipelines.
-4. **WebSockets** - Add real-time pub/sub capabilities to instantly notify users of likes and incoming replies.
-5. **Redis Caching** - Pre-compute and cache the global post feed in memory for microsecond response times.
+1. **Real-time Notifications** - Add WebSockets or SSE for instant likes and replies.
+2. **Media Processing** - Resize and optimise uploaded images and videos before storage.
+3. **Observability** - Add structured request tracing, metrics, and dashboards.
+4. **Rate Limiting** - Protect auth and write endpoints from abuse.
+5. **End-to-End Tests** - Cover the main user journeys with Playwright.
 
 ---
 

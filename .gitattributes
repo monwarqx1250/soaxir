@@ -1,0 +1,25 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+# Source
+*.js text
+*.jsx text
+*.mjs text
+*.json text
+*.md text
+*.yml text
+*.yaml text
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.db binary

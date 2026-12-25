@@ -1,8 +1,11 @@
 import { AuthProvider } from '@/context/AuthContext';
 
 export const metadata = {
-  title: "Buddy Script Login",
-  description: "Login to your Buddy Script account",
+  title: {
+    default: "AppifyLab",
+    template: "%s | AppifyLab",
+  },
+  description: "A modern social platform for sharing posts, comments, and reactions.",
 };
 
 export default function RootLayout({ children }) {

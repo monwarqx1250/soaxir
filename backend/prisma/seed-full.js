@@ -130,7 +130,9 @@ async function seed() {
       data: {
         content: `${randomItem(postContents)} #${i + 1}`,
         visibility: 'public',
-        authorId: author.id
+        authorId: author.id,
+        authorFirstName: author.firstName,
+        authorLastName: author.lastName
       }
     });
     allPosts.push(post);
@@ -162,7 +164,8 @@ async function seed() {
 
     const likeCount = randomInt(5, 20);
     const likedUsers = shuffledUsers.slice(0, randomInt(5, Math.min(25, users.length)));
-    
+    let postLikes = 0;
+
     for (const liker of likedUsers.slice(0, likeCount)) {
       try {
         await prisma.like.create({
@@ -171,9 +174,18 @@ async function seed() {
             postId: post.id
           }
         });
+        postLikes++;
         totalLikes++;
       } catch (e) {}
     }
+
+    await prisma.post.update({
+      where: { id: post.id },
+      data: {
+        commentsCount: commentCount,
+        likesCount: postLikes
+      }
+    });
 
     if ((i + 1) % 50 === 0) {
       console.log(`   Processed ${i + 1}/${allPosts.length} posts...`);
